@@ -7,6 +7,7 @@ import {
 	useState,
 	type CSSProperties,
 } from "react";
+import "./composer.css";
 import type { ChatEvent } from "./chat";
 import {
 	chapterLines,

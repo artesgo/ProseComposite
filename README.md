@@ -220,7 +220,7 @@ session-only and are lost when the window closes unless you export the session.
 
 | Key | Contents |
 | --- | --- |
-| `voicestudio.settings` | `engine`, `model`, `voice`, `pocketVoice`, `chatModel`, `narratorVoice`, `preloadVoices`, `characterVoices` |
+| `voicestudio.settings` | `engine`, `model`, `voice`, `pocketVoice`, `chatModel`, `lmEndpoint`, `narratorVoice`, `preloadVoices`, `characterVoices` |
 | `voicestudio.volume` | Playback volume, clamped to 0–1 |
 | `voicestudio.silence` | Dictation RMS threshold |
 | `voicestudio.progress` | Last played sentence: `{ text, msg, index }`, used to resume an imported session |

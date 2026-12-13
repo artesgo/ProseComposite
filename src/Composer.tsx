@@ -7,8 +7,6 @@ import {
 	useState,
 	type CSSProperties,
 } from "react";
-import "./composer.css";
-import type { ChatEvent } from "./chat";
 import {
 	chapterLines,
 	newChapter,
@@ -28,12 +26,14 @@ import {
 	setPersona,
 	type CharacterBook,
 } from "./characters";
+import type { ChatEvent } from "./chat";
+import "./composer.css";
 import type { Playback } from "./playback";
+import { PlotMap } from "./PlotMap";
 import { NARRATOR_OPTION, readerHue } from "./readers";
 import { applyReword, lineBody, rewordPrompt } from "./reword";
-import { PlotMap } from "./PlotMap";
-import { loadSettings, saveSettings } from "./settings";
 import { takeSentences } from "./sentences";
+import { loadSettings, saveSettings } from "./settings";
 import { castCharacters, parseStory } from "./story";
 
 export type SpeechSegment = {
@@ -53,9 +53,11 @@ type ComposerProps = {
 	paused: boolean;
 	busy: boolean;
 	chatModel: string;
+	lmEndpoint: string;
 	setError: (message: string) => void;
 	toggleMessage: (msg: number) => void;
 	readAloud: (segments: SpeechSegment[], fromLine: number) => void;
+	onOpenSpeechSettings: () => void;
 };
 
 function Composer({
@@ -68,9 +70,11 @@ function Composer({
 	paused,
 	busy,
 	chatModel,
+	lmEndpoint,
 	setError,
 	toggleMessage,
 	readAloud,
+	onOpenSpeechSettings,
 }: ComposerProps) {
 	const [chapters, setChapters] = useState<Chapter[]>(() => [
 		newChapter("Chapter 1"),
@@ -298,6 +302,21 @@ function Composer({
 			setLoadingStory(false);
 		}
 	}
+	function newProject() {
+		if (
+			hasStory &&
+			!window.confirm("Unload the current project? Unsaved changes will be lost.")
+		)
+			return;
+		const chapter = newChapter("Chapter 1");
+		setChapters([chapter]);
+		setActiveChapterId(chapter.id);
+		setPlotEdges([]);
+		setStoryPath(null);
+		savedProject.current = null;
+		setRewordUndo(null);
+		setSplitOffer(null);
+	}
 	const [storyAtBottom, setStoryAtBottom] = useState(true);
 	const [plotOpen, setPlotOpen] = useState(false);
 	const storyLog = useRef<HTMLDivElement>(null);
@@ -358,6 +377,7 @@ function Composer({
 				model: chatModel,
 				messages: [{ role: "user", content: user }],
 				system,
+				endpoint: lmEndpoint,
 				onEvent: channel,
 			});
 			const next = applyReword(line.text, reply, speaker);
@@ -503,6 +523,31 @@ function Composer({
 		>
 			<div className="story-toolbar">
 				<div className="session-actions">
+					<button
+						type="button"
+						className="session-action"
+						onClick={onOpenSpeechSettings}
+						title="Speech settings"
+						aria-label="Speech settings"
+					>
+						<svg
+							viewBox="0 0 24 24"
+							width="14"
+							height="14"
+							fill="currentColor"
+							aria-hidden="true"
+						>
+							<path d="M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42H9.28a.5.5 0 0 0-.5.42l-.36 2.54a7.03 7.03 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L1.9 8.87a.5.5 0 0 0 .12.61l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32a.5.5 0 0 0 .59.22l2.39-.96a7.03 7.03 0 0 0 1.62.94l.36 2.54a.5.5 0 0 0 .5.42h3.84a.5.5 0 0 0 .5-.42l.36-2.54a7.03 7.03 0 0 0 1.62-.94l2.39.96a.5.5 0 0 0 .59-.22l1.92-3.32a.5.5 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z" />
+						</svg>
+					</button>
+					<button
+						type="button"
+						className="session-action"
+						onClick={newProject}
+						title="Start a new project"
+					>
+						New project
+					</button>
 					<button
 						type="button"
 						className="session-action"
@@ -995,6 +1040,32 @@ function Composer({
 											{voice ?? "Narrator"}
 										</span>
 									</summary>
+									{character && (
+										<span className="character-names">
+											{character.names.map((moniker) => (
+												<button
+													key={moniker}
+													type="button"
+													className="character-name"
+													title={`Remove ${moniker}`}
+													style={
+														{
+															"--reader-h": readerHue(
+																character.names[0],
+															),
+														} as CSSProperties
+													}
+													onClick={() =>
+														setCharacterVoices((old) =>
+															removeMoniker(old, moniker),
+														)
+													}
+												>
+													{moniker}
+												</button>
+											))}
+										</span>
+									)}
 									<label>
 										Voice
 										<select
@@ -1140,28 +1211,18 @@ function Composer({
 								<ul className="character-list">
 									{characterEntries.map(([key, character]) => (
 										<li key={key}>
-											<span className="character-names">
-												{character.names.map((moniker) => (
-													<button
-														key={moniker}
-														type="button"
-														className="character-name"
-														title={`Remove ${moniker}`}
-														style={
-															{
-																"--reader-h": readerHue(character.names[0]),
-															} as CSSProperties
-														}
-														onClick={() =>
-															setCharacterVoices((old) =>
-																removeMoniker(old, moniker),
-															)
-														}
-													>
-														{moniker}
-													</button>
-												))}
-											</span>
+											<div className="character-names">
+												<span
+													className="character-name"
+													style={
+														{
+															"--reader-h": readerHue(character.names[0]),
+														} as CSSProperties
+													}
+												>
+													{character.names[0]}
+												</span>
+											</div>
 											<select
 												aria-label={`Voice for ${character.names[0]}`}
 												value={characterVoiceId(character.names[0])}

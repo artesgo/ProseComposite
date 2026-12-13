@@ -13,6 +13,7 @@ export type SavedSettings = {
   voice?: string;
   pocketVoice?: string;
   chatModel?: string;
+  lmEndpoint?: string;
   narratorVoice?: string;
   preloadVoices?: string[];
   characterVoices?: Record<string, CharacterVoice>;
@@ -20,6 +21,7 @@ export type SavedSettings = {
 
 const SETTINGS_KEY = "voicestudio.settings";
 const VOLUME_KEY = "voicestudio.volume";
+const SPEED_KEY = "voicestudio.speed";
 const SILENCE_KEY = "voicestudio.silence";
 const PROGRESS_KEY = "voicestudio.progress";
 const READERS_KEY = "voicestudio.readers";
@@ -81,6 +83,15 @@ export function loadVolume(): number {
 
 export function saveVolume(volume: number) {
   localStorage.setItem(VOLUME_KEY, String(volume));
+}
+
+export function loadSpeed(): number {
+  const saved = parseFloat(localStorage.getItem(SPEED_KEY) ?? "1");
+  return Number.isFinite(saved) ? Math.min(1.5, Math.max(0.5, saved)) : 1;
+}
+
+export function saveSpeed(speed: number) {
+  localStorage.setItem(SPEED_KEY, String(speed));
 }
 
 export function loadSilenceThreshold(): number {

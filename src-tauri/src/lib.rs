@@ -8,6 +8,14 @@ const TRANSCRIBE_URL: &str = "http://127.0.0.1:3900/transcribe";
 const POCKET_URL: &str = "http://localhost:8000/tts";
 const RUSTINGSTRAVA: &str = "http://127.0.0.1:8080/v1";
 
+fn lm_base(endpoint: Option<&str>) -> String {
+    let trimmed = endpoint.unwrap_or("").trim();
+    if trimmed.is_empty() {
+        return RUSTINGSTRAVA.to_string();
+    }
+    trimmed.trim_end_matches('/').to_string()
+}
+
 struct PocketServer {
     child: Mutex<Option<CommandChild>>,
     error: Option<String>,
@@ -155,9 +163,9 @@ async fn warm_voices(model: String, voices: Vec<String>) -> Result<(), String> {
 }
 
 #[tauri::command]
-async fn warm_lm(model: String) -> Result<(), String> {
+async fn warm_lm(model: String, endpoint: Option<String>) -> Result<(), String> {
     let _ = reqwest::Client::new()
-        .post(format!("{RUSTINGSTRAVA}/chat/completions"))
+        .post(format!("{}/chat/completions", lm_base(endpoint.as_deref())))
         .timeout(Duration::from_secs(180))
         .json(&serde_json::json!({
             "model": model,
@@ -184,8 +192,8 @@ async fn list_voices() -> Result<Vec<Voice>, String> {
 }
 
 #[tauri::command]
-async fn list_lm_models() -> Result<Vec<String>, String> {
-    let body = get_text(&format!("{RUSTINGSTRAVA}/models")).await?;
+async fn list_lm_models(endpoint: Option<String>) -> Result<Vec<String>, String> {
+    let body = get_text(&format!("{}/models", lm_base(endpoint.as_deref()))).await?;
     let parsed: ModelsResponse =
         serde_json::from_str(&body).map_err(|e| format!("Bad LM Studio /v1/models: {e}"))?;
     Ok(parsed.data.into_iter().map(|m| m.id).collect())
@@ -196,6 +204,7 @@ async fn chat_completion_stream(
     model: String,
     messages: Vec<ChatMessage>,
     system: Option<String>,
+    endpoint: Option<String>,
     on_event: tauri::ipc::Channel<ChatEvent>,
 ) -> Result<(), String> {
     let mut messages = messages;
@@ -212,7 +221,7 @@ async fn chat_completion_stream(
     );
 
     let response = reqwest::Client::new()
-        .post(format!("{RUSTINGSTRAVA}/chat/completions"))
+        .post(format!("{}/chat/completions", lm_base(endpoint.as_deref())))
         .timeout(Duration::from_secs(300))
         .json(&serde_json::json!({ "model": model, "messages": messages, "stream": true }))
         .send()
@@ -571,7 +580,18 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::{audio_filename, sse_delta, tts_model_ids};
+    use super::{audio_filename, lm_base, sse_delta, tts_model_ids};
+
+    #[test]
+    fn endpoint_falls_back_to_default_and_is_normalized() {
+        assert_eq!(lm_base(None), "http://127.0.0.1:8080/v1");
+        assert_eq!(lm_base(Some("")), "http://127.0.0.1:8080/v1");
+        assert_eq!(lm_base(Some("  ")), "http://127.0.0.1:8080/v1");
+        assert_eq!(
+            lm_base(Some("http://example.com:1234/v1/")),
+            "http://example.com:1234/v1"
+        );
+    }
 
     #[test]
     fn picks_audio_extension_from_content_type() {

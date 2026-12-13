@@ -5,11 +5,13 @@ import {
   loadReaders,
   loadSettings,
   loadSilenceThreshold,
+  loadSpeed,
   loadVolume,
   saveProgress,
   saveReaders,
   saveSettings,
   saveSilenceThreshold,
+  saveSpeed,
   saveVolume,
 } from "../src/settings";
 
@@ -43,6 +45,7 @@ describe("Saved settings", () => {
       model: "tts-1",
       voice: "alice",
       chatModel: "qwen",
+      lmEndpoint: "http://127.0.0.1:8080/v1",
       narratorVoice: "alba",
       preloadVoices: ["lola", "ryan"],
       characterVoices,
@@ -51,6 +54,7 @@ describe("Saved settings", () => {
       model: "tts-1",
       voice: "alice",
       chatModel: "qwen",
+      lmEndpoint: "http://127.0.0.1:8080/v1",
       narratorVoice: "alba",
       preloadVoices: ["lola", "ryan"],
       characterVoices,
@@ -92,6 +96,20 @@ describe("Volume", () => {
     expect(loadVolume()).toBe(0);
     localStorage.setItem("voicestudio.volume", "loud");
     expect(loadVolume()).toBe(1);
+  });
+});
+
+describe("Speed", () => {
+  test("Speed is clamped between 0.5 and 1.5 and falls back when unparsable", () => {
+    expect(loadSpeed()).toBe(1);
+    saveSpeed(1.25);
+    expect(loadSpeed()).toBe(1.25);
+    localStorage.setItem("voicestudio.speed", "2");
+    expect(loadSpeed()).toBe(1.5);
+    localStorage.setItem("voicestudio.speed", "0.1");
+    expect(loadSpeed()).toBe(0.5);
+    localStorage.setItem("voicestudio.speed", "fast");
+    expect(loadSpeed()).toBe(1);
   });
 });
 

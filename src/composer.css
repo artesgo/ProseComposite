@@ -123,6 +123,10 @@
   margin-top: 0.35rem;
 }
 
+.cast-member > .character-names {
+  margin-top: 0.35rem;
+}
+
 .cast-member textarea {
   resize: vertical;
   min-height: 2.2rem;

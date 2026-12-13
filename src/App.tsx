@@ -28,10 +28,12 @@ import {
 	loadReaders,
 	loadSettings,
 	loadSilenceThreshold,
+	loadSpeed,
 	loadVolume,
 	saveProgress,
 	saveSettings,
 	saveSilenceThreshold,
+	saveSpeed,
 	saveVolume,
 } from "./settings";
 
@@ -119,6 +121,7 @@ function App() {
 	const [error, setError] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [volume, setVolume] = useState(loadVolume);
+	const [speed, setSpeed] = useState(loadSpeed);
 	const [ttsBusy, setTtsBusy] = useState(0);
 	const [pendingTts, setPendingTts] = useState<Record<number, number>>({});
 	const [streaming, setStreaming] = useState<number[]>([]);
@@ -127,6 +130,9 @@ function App() {
 	const [lmModels, setLmModels] = useState<string[]>([]);
 	const [chatModel, setChatModel] = useState(
 		() => loadSettings().chatModel ?? "",
+	);
+	const [lmEndpoint, setLmEndpoint] = useState(
+		() => loadSettings().lmEndpoint ?? "",
 	);
 	const [lmUp, setLmUp] = useState<boolean | null>(null);
 	const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -161,22 +167,23 @@ function App() {
 	const messagesRef = useRef(messages);
 	const hasChatMessages = messages.some((m) => !m.composer);
 
-	useEffect(() => {
-		const checkLm = () =>
-			invoke<string[]>("list_lm_models")
-				.then((list) => {
-					setLmUp(true);
-					setLmModels(list);
-					setChatModel((current) =>
-						list.includes(current) ? current : (list[0] ?? current),
-					);
-					if (!warmed.current && list[0]) {
-						warmed.current = true;
-						invoke("warm_lm", { model: list[0] }).catch(() => {});
-					}
-				})
-				.catch(() => setLmUp(false));
+	const checkLm = useCallback((endpoint: string) => {
+		invoke<string[]>("list_lm_models", { endpoint })
+			.then((list) => {
+				setLmUp(true);
+				setLmModels(list);
+				setChatModel((current) =>
+					list.includes(current) ? current : (list[0] ?? current),
+				);
+				if (!warmed.current && list[0]) {
+					warmed.current = true;
+					invoke("warm_lm", { model: list[0], endpoint }).catch(() => {});
+				}
+			})
+			.catch(() => setLmUp(false));
+	}, []);
 
+	useEffect(() => {
 		invoke<string[]>("list_tts_models")
 			.then((list) => {
 				setModels(list);
@@ -190,7 +197,7 @@ function App() {
 					setVoice(list[0]?.voice_id ?? voice);
 			})
 			.catch(() => {});
-		checkLm();
+		checkLm(lmEndpoint);
 	}, []);
 
 	useEffect(() => {
@@ -205,9 +212,10 @@ function App() {
 			voice,
 			pocketVoice,
 			chatModel,
+			lmEndpoint,
 			preloadVoices,
 		});
-	}, [engine, model, voice, pocketVoice, chatModel, preloadVoices]);
+	}, [engine, model, voice, pocketVoice, chatModel, lmEndpoint, preloadVoices]);
 
 	const warmVoices = useCallback(async () => {
 		if (engine !== "voicestudio" || !model) return;
@@ -293,13 +301,21 @@ function App() {
 		if (audio.current) audio.current.volume = volume;
 	}, [volume]);
 
+	useEffect(() => {
+		saveSpeed(speed);
+		if (audio.current) audio.current.playbackRate = speed;
+	}, [speed]);
+
 	const clip = playback
 		? messages[playback.msg]?.sentences?.[playback.index]?.url
 		: undefined;
 
 	useEffect(() => {
-		if (audio.current) audio.current.volume = volume;
-	}, [clip, volume]);
+		if (audio.current) {
+			audio.current.volume = volume;
+			audio.current.playbackRate = speed;
+		}
+	}, [clip, volume, speed]);
 
 	useEffect(() => {
 		if (!playback) {
@@ -477,6 +493,7 @@ function App() {
 			const player = new Audio(url);
 			modalClip.current = player;
 			player.volume = volume;
+			player.playbackRate = speed;
 			player.onended = () => URL.revokeObjectURL(url);
 			await player.play().catch(() => {});
 		} catch (err) {
@@ -556,6 +573,7 @@ function App() {
 			await invoke("chat_completion_stream", {
 				model: chatModel,
 				messages: history,
+				endpoint: lmEndpoint,
 				onEvent: channel,
 			});
 		} catch (err) {
@@ -1217,9 +1235,14 @@ function App() {
 					paused={paused}
 					busy={busy}
 					chatModel={chatModel}
+					lmEndpoint={lmEndpoint}
 					setError={setError}
 					toggleMessage={toggleMessage}
 					readAloud={readAloud}
+					onOpenSpeechSettings={() => {
+						setError("");
+						setSettingsOpen(true);
+					}}
 				/>
 			</div>
 
@@ -1350,6 +1373,18 @@ function App() {
 								</label>
 							)}
 							<label>
+								AI endpoint
+								<input
+									value={lmEndpoint}
+									onChange={(e) => setLmEndpoint(e.target.value)}
+									onBlur={() => checkLm(lmEndpoint)}
+									placeholder="http://127.0.0.1:8080/v1"
+								/>
+								<span className="calibration-info">
+									OpenAI-compatible chat server. Leave blank for the default.
+								</span>
+							</label>
+							<label>
 								Chat model
 								{lmModels.length > 0 ? (
 									<select
@@ -1381,6 +1416,21 @@ function App() {
 									onChange={(e) => setVolume(Number(e.target.value))}
 									aria-label="Playback volume"
 								/>
+							</label>
+							<label>
+								Speed
+								<input
+									type="range"
+									min={0.5}
+									max={1.5}
+									step={0.05}
+									value={speed}
+									onChange={(e) => setSpeed(Number(e.target.value))}
+									aria-label="Readback speed"
+								/>
+								<span className="calibration-info">
+									{Math.round(speed * 100)}%
+								</span>
 							</label>
 							<div className="calibrate">
 								<span>Dictation silence</span>

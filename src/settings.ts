@@ -17,6 +17,7 @@ export type SavedSettings = {
   narratorVoice?: string;
   preloadVoices?: string[];
   characterVoices?: Record<string, CharacterVoice>;
+  lightTheme?: boolean;
 };
 
 const SETTINGS_KEY = "voicestudio.settings";

@@ -785,10 +785,10 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .story-line-reader::before {
+  :root:not([data-theme="light"]) .story-line-reader::before {
     background: hsl(var(--reader-h, 215) 65% 58%);
   }
-  .story-line-reader-select {
+  :root:not([data-theme="light"]) .story-line-reader-select {
     border-left-color: hsl(var(--reader-h, 215) 65% 58%);
   }
 }
@@ -882,17 +882,17 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .cast-name::before,
-  .character-name::before {
+  :root:not([data-theme="light"]) .cast-name::before,
+  :root:not([data-theme="light"]) .character-name::before {
     background: hsl(var(--reader-h, 215) 65% 58%);
   }
 
-  .character-names .character-name {
+  :root:not([data-theme="light"]) .character-names .character-name {
     background: hsl(var(--reader-h, 215) 38% 24%);
     color: hsl(var(--reader-h, 215) 65% 82%);
   }
 
-  .character-names .character-name:hover {
+  :root:not([data-theme="light"]) .character-names .character-name:hover {
     background: hsl(var(--reader-h, 215) 38% 30%);
   }
 }

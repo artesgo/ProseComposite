@@ -126,6 +126,15 @@ function App() {
 	const [pendingTts, setPendingTts] = useState<Record<number, number>>({});
 	const [streaming, setStreaming] = useState<number[]>([]);
 	const showReaders = loadReaders();
+	const [lightTheme, setLightTheme] = useState(() => loadSettings().lightTheme ?? false);
+
+	useEffect(() => {
+		if (lightTheme) {
+			document.documentElement.setAttribute("data-theme", "light");
+		} else {
+			document.documentElement.removeAttribute("data-theme");
+		}
+	}, [lightTheme]);
 
 	const [lmModels, setLmModels] = useState<string[]>([]);
 	const [chatModel, setChatModel] = useState(
@@ -214,8 +223,9 @@ function App() {
 			chatModel,
 			lmEndpoint,
 			preloadVoices,
+			lightTheme,
 		});
-	}, [engine, model, voice, pocketVoice, chatModel, lmEndpoint, preloadVoices]);
+	}, [engine, model, voice, pocketVoice, chatModel, lmEndpoint, preloadVoices, lightTheme]);
 
 	const warmVoices = useCallback(async () => {
 		if (engine !== "voicestudio" || !model) return;
@@ -1404,6 +1414,15 @@ function App() {
 										placeholder="e.g. qwen/qwen3-14b"
 									/>
 								)}
+							</label>
+							<label className="toggle-row">
+								<span>Light theme</span>
+								<input
+									type="checkbox"
+									checked={lightTheme}
+									onChange={(e) => setLightTheme(e.target.checked)}
+									aria-label="Use light theme instead of system preference"
+								/>
 							</label>
 							<label>
 								Volume

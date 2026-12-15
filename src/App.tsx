@@ -1,4 +1,5 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
+import { getVersion } from "@tauri-apps/api/app";
 import {
 	useCallback,
 	useEffect,
@@ -96,6 +97,8 @@ function DecibelMeter({
 
 function App() {
 	const [settingsOpen, setSettingsOpen] = useState(false);
+	const [menuOpen, setMenuOpen] = useState(false);
+	const [appVersion, setAppVersion] = useState("");
 	const [model, setModel] = useState(() => loadSettings().model ?? "tts-1");
 	const [voice, setVoice] = useState(() => loadSettings().voice ?? "default");
 	const [engine, setEngine] = useState<"voicestudio" | "pocket">(
@@ -298,13 +301,20 @@ function App() {
 	}
 
 	useEffect(() => {
-		if (!settingsOpen) return;
+		getVersion().then(setAppVersion).catch(() => {});
+	}, []);
+
+	useEffect(() => {
+		if (!settingsOpen && !menuOpen) return;
 		const onKey = (e: KeyboardEvent) => {
-			if (e.key === "Escape") setSettingsOpen(false);
+			if (e.key === "Escape") {
+				setSettingsOpen(false);
+				setMenuOpen(false);
+			}
 		};
 		window.addEventListener("keydown", onKey);
 		return () => window.removeEventListener("keydown", onKey);
-	}, [settingsOpen]);
+	}, [settingsOpen, menuOpen]);
 
 	useEffect(() => {
 		saveVolume(volume);
@@ -835,6 +845,63 @@ function App() {
 								: "Voice pre-load failed"}
 					</span>
 				)}
+				<div className="menu-wrap">
+					<button
+						type="button"
+						className="fab menu"
+						aria-label="Menu"
+						aria-expanded={menuOpen}
+						title="Menu"
+						onClick={() => setMenuOpen((open) => !open)}
+					>
+						<svg
+							viewBox="0 0 24 24"
+							width="18"
+							height="18"
+							fill="currentColor"
+							aria-hidden="true"
+						>
+							<path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" />
+						</svg>
+					</button>
+					{menuOpen && (
+						<>
+							<div className="menu-scrim" onClick={() => setMenuOpen(false)} />
+							<div className="menu" role="menu" aria-label="App menu">
+								<button
+									type="button"
+									role="menuitem"
+									onClick={() => {
+										setMenuOpen(false);
+										setError("");
+										setSettingsOpen(true);
+									}}
+								>
+									Settings
+								</button>
+								<label className="menu-item toggle-row">
+									<span>Light theme</span>
+									<input
+										type="checkbox"
+										checked={lightTheme}
+										onChange={(e) => setLightTheme(e.target.checked)}
+									/>
+								</label>
+								<span className="menu-item version">
+									Version {appVersion || "…"}
+								</span>
+								<button
+									type="button"
+									role="menuitem"
+									className="menu-exit"
+									onClick={() => invoke("exit_app")}
+								>
+									Exit
+								</button>
+							</div>
+						</>
+					)}
+				</div>
 			</header>
 
 			<nav className="tabs" role="tablist" aria-label="View">

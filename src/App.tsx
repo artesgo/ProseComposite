@@ -130,6 +130,7 @@ function App() {
 	const [streaming, setStreaming] = useState<number[]>([]);
 	const showReaders = loadReaders();
 	const [lightTheme, setLightTheme] = useState(() => loadSettings().lightTheme ?? false);
+	const [settingsTab, setSettingsTab] = useState<"speech" | "ai" | "playback" | "appearance">("speech");
 
 	useEffect(() => {
 		if (lightTheme) {
@@ -1337,7 +1338,7 @@ function App() {
 						aria-label="Speech settings"
 					>
 						<div className="modal-head">
-							<h2>Speech</h2>
+							<h2>Settings</h2>
 							<button
 								type="button"
 								onClick={() => setSettingsOpen(false)}
@@ -1348,29 +1349,149 @@ function App() {
 							</button>
 						</div>
 
-						<form className="stack" onSubmit={speak}>
-							<label>
-								TTS engine
-								<select
-									value={engine}
-									onChange={(e) =>
-										setEngine(e.target.value as "voicestudio" | "pocket")
-									}
+						<div className="settings-tabs" role="tablist" aria-label="Settings sections">
+							{(["speech", "ai", "playback", "appearance"] as const).map((tab) => (
+								<button
+									key={tab}
+									type="button"
+									role="tab"
+									aria-selected={settingsTab === tab}
+									className={settingsTab === tab ? "active" : ""}
+									onClick={() => setSettingsTab(tab)}
 								>
-									<option value="pocket">Pocket TTS</option>
-									<option value="voicestudio">VoiceStudio</option>
-								</select>
-							</label>
-							{engine === "voicestudio" ? (
-								<>
+									{tab === "speech" ? "Speech" : tab === "ai" ? "AI" : tab === "playback" ? "Playback" : "Appearance"}
+								</button>
+							))}
+						</div>
+
+						<form className="stack" onSubmit={speak}>
+							{settingsTab === "speech" && (
+								<div className="tab-panel" role="tabpanel" aria-label="Speech settings">
 									<label>
-										TTS model
-										{models.length > 0 ? (
+										TTS engine
+										<select
+											value={engine}
+											onChange={(e) =>
+												setEngine(e.target.value as "voicestudio" | "pocket")
+											}
+										>
+											<option value="pocket">Pocket TTS</option>
+											<option value="voicestudio">VoiceStudio</option>
+										</select>
+									</label>
+									{engine === "voicestudio" ? (
+										<>
+											<label>
+												TTS model
+												{models.length > 0 ? (
+													<select
+														value={model}
+														onChange={(e) => setModel(e.target.value)}
+													>
+														{models.map((m) => (
+															<option key={m} value={m}>
+																{m}
+															</option>
+														))}
+													</select>
+												) : (
+													<input
+														value={model}
+														onChange={(e) => setModel(e.target.value)}
+														required
+													/>
+												)}
+											</label>
+											<label>
+												Voice
+												{voices.length > 0 ? (
+													<select
+														value={voice}
+														onChange={(e) => setVoice(e.target.value)}
+													>
+														{voices.map((v) => (
+															<option key={v.voice_id} value={v.voice_id}>
+																{v.name}
+															</option>
+														))}
+													</select>
+												) : (
+													<input
+														value={voice}
+														onChange={(e) => setVoice(e.target.value)}
+														required
+													/>
+												)}
+											</label>
+											<div className="preload-picker">
+												<span>Pre-load on launch</span>
+												<div className="preload-list">
+													{voices.map((v) => (
+														<label key={v.voice_id} className="preload-option">
+															<input
+																type="checkbox"
+																checked={preloadVoices.includes(v.voice_id)}
+																onChange={(e) =>
+																	setPreloadVoices((old) =>
+																		e.target.checked
+																			? [...old, v.voice_id]
+																			: old.filter((id) => id !== v.voice_id),
+																	)
+																}
+															/>
+															{v.name}
+														</label>
+													))}
+												</div>
+												<span className="calibration-info">
+													Voices to warm when the app starts. Select none to skip.
+												</span>
+											</div>
+										</>
+									) : (
+										<label>
+											Pocket voice
 											<select
-												value={model}
-												onChange={(e) => setModel(e.target.value)}
+												value={pocketVoice}
+												onChange={(e) => setPocketVoice(e.target.value)}
 											>
-												{models.map((m) => (
+												{POCKET_VOICES.map(([id, language]) => (
+													<option key={id} value={id}>
+														{id} ({language})
+													</option>
+												))}
+											</select>
+											<span className="calibration-info">
+												Bundled on Windows; on macOS run `pocket-tts serve`. The
+												first launch downloads ~440 MB.
+											</span>
+										</label>
+									)}
+								</div>
+							)}
+
+							{settingsTab === "ai" && (
+								<div className="tab-panel" role="tabpanel" aria-label="AI settings">
+									<label>
+										AI endpoint
+										<input
+											value={lmEndpoint}
+											onChange={(e) => setLmEndpoint(e.target.value)}
+											onBlur={() => checkLm(lmEndpoint)}
+											placeholder="http://127.0.0.1:8080/v1"
+										/>
+										<span className="calibration-info">
+											OpenAI-compatible chat server. Leave blank for the default.
+										</span>
+									</label>
+									<label>
+										Chat model
+										{lmModels.length > 0 ? (
+											<select
+												value={chatModel}
+												onChange={(e) => setChatModel(e.target.value)}
+											>
+												{lmModels.map((m) => (
 													<option key={m} value={m}>
 														{m}
 													</option>
@@ -1378,189 +1499,109 @@ function App() {
 											</select>
 										) : (
 											<input
-												value={model}
-												onChange={(e) => setModel(e.target.value)}
-												required
+												value={chatModel}
+												onChange={(e) => setChatModel(e.target.value)}
+												placeholder="e.g. qwen/qwen3-14b"
 											/>
 										)}
+									</label>
+								</div>
+							)}
+
+							{settingsTab === "playback" && (
+								<div className="tab-panel" role="tabpanel" aria-label="Playback settings">
+									<label>
+										Volume
+										<input
+											type="range"
+											min={0}
+											max={1}
+											step={0.01}
+											value={volume}
+											onChange={(e) => setVolume(Number(e.target.value))}
+											aria-label="Playback volume"
+										/>
 									</label>
 									<label>
-										Voice
-										{voices.length > 0 ? (
-											<select
-												value={voice}
-												onChange={(e) => setVoice(e.target.value)}
-											>
-												{voices.map((v) => (
-													<option key={v.voice_id} value={v.voice_id}>
-														{v.name}
-													</option>
-												))}
-											</select>
-										) : (
-											<input
-												value={voice}
-												onChange={(e) => setVoice(e.target.value)}
-												required
-											/>
-										)}
-									</label>
-									<div className="preload-picker">
-										<span>Pre-load on launch</span>
-										<div className="preload-list">
-											{voices.map((v) => (
-												<label key={v.voice_id} className="preload-option">
-													<input
-														type="checkbox"
-														checked={preloadVoices.includes(v.voice_id)}
-														onChange={(e) =>
-															setPreloadVoices((old) =>
-																e.target.checked
-																	? [...old, v.voice_id]
-																	: old.filter((id) => id !== v.voice_id),
-															)
-														}
-													/>
-													{v.name}
-												</label>
-											))}
-										</div>
+										Speed
+										<input
+											type="range"
+											min={0.5}
+											max={1.5}
+											step={0.05}
+											value={speed}
+											onChange={(e) => setSpeed(Number(e.target.value))}
+											aria-label="Readback speed"
+										/>
 										<span className="calibration-info">
-											Voices to warm when the app starts. Select none to skip.
+											{Math.round(speed * 100)}%
 										</span>
+									</label>
+									<div className="calibrate">
+										<span>Dictation silence</span>
+										<button
+											type="button"
+											onClick={calibrateSilenceLevel}
+											disabled={calibrating || busy || recording}
+										>
+											{calibrating ? "Listening to the room…" : "Calibrate silence"}
+										</button>
+										<span className="calibration-info">
+											{calibrating
+												? "Stay quiet for a few seconds."
+												: `Silence threshold: ${(silenceThreshold * 100).toFixed(1)}%`}
+										</span>
+										{calibrationMsg && (
+											<span className="calibration-info">{calibrationMsg}</span>
+										)}
 									</div>
-								</>
-							) : (
-								<label>
-									Pocket voice
-									<select
-										value={pocketVoice}
-										onChange={(e) => setPocketVoice(e.target.value)}
-									>
-										{POCKET_VOICES.map(([id, language]) => (
-											<option key={id} value={id}>
-												{id} ({language})
-											</option>
-										))}
-									</select>
-									<span className="calibration-info">
-										Bundled on Windows; on macOS run `pocket-tts serve`. The
-										first launch downloads ~440 MB.
-									</span>
-								</label>
+								</div>
 							)}
-							<label>
-								AI endpoint
-								<input
-									value={lmEndpoint}
-									onChange={(e) => setLmEndpoint(e.target.value)}
-									onBlur={() => checkLm(lmEndpoint)}
-									placeholder="http://127.0.0.1:8080/v1"
-								/>
-								<span className="calibration-info">
-									OpenAI-compatible chat server. Leave blank for the default.
-								</span>
-							</label>
-							<label>
-								Chat model
-								{lmModels.length > 0 ? (
-									<select
-										value={chatModel}
-										onChange={(e) => setChatModel(e.target.value)}
-									>
-										{lmModels.map((m) => (
-											<option key={m} value={m}>
-												{m}
-											</option>
-										))}
-									</select>
-								) : (
-									<input
-										value={chatModel}
-										onChange={(e) => setChatModel(e.target.value)}
-										placeholder="e.g. qwen/qwen3-14b"
+
+							{settingsTab === "appearance" && (
+								<div className="tab-panel" role="tabpanel" aria-label="Appearance settings">
+									<label className="toggle-row">
+										<span>Light theme</span>
+										<input
+											type="checkbox"
+											checked={lightTheme}
+											onChange={(e) => setLightTheme(e.target.checked)}
+											aria-label="Use light theme instead of system preference"
+										/>
+									</label>
+									<span className="calibration-info">
+										When off, the app follows your system color scheme.
+									</span>
+								</div>
+							)}
+
+							<div className="speak-area">
+								<label>
+									Input
+									<textarea
+										rows={4}
+										value={text}
+										onChange={(e) => setText(e.target.value)}
+										required
 									/>
-								)}
-							</label>
-							<label className="toggle-row">
-								<span>Light theme</span>
-								<input
-									type="checkbox"
-									checked={lightTheme}
-									onChange={(e) => setLightTheme(e.target.checked)}
-									aria-label="Use light theme instead of system preference"
-								/>
-							</label>
-							<label>
-								Volume
-								<input
-									type="range"
-									min={0}
-									max={1}
-									step={0.01}
-									value={volume}
-									onChange={(e) => setVolume(Number(e.target.value))}
-									aria-label="Playback volume"
-								/>
-							</label>
-							<label>
-								Speed
-								<input
-									type="range"
-									min={0.5}
-									max={1.5}
-									step={0.05}
-									value={speed}
-									onChange={(e) => setSpeed(Number(e.target.value))}
-									aria-label="Readback speed"
-								/>
-								<span className="calibration-info">
-									{Math.round(speed * 100)}%
-								</span>
-							</label>
-							<div className="calibrate">
-								<span>Dictation silence</span>
-								<button
-									type="button"
-									onClick={calibrateSilenceLevel}
-									disabled={calibrating || busy || recording}
-								>
-									{calibrating ? "Listening to the room…" : "Calibrate silence"}
+								</label>
+								<button type="submit" disabled={busy}>
+									{busy ? (
+										<>
+											<DecibelMeter
+												label={
+													engine === "pocket"
+														? "Pocket TTS is generating speech"
+														: "VoiceStudio is generating speech"
+												}
+											/>{" "}
+											Generating…
+										</>
+									) : (
+										"Speak"
+									)}
 								</button>
-								<span className="calibration-info">
-									{calibrating
-										? "Stay quiet for a few seconds."
-										: `Silence threshold: ${(silenceThreshold * 100).toFixed(1)}%`}
-								</span>
-								{calibrationMsg && (
-									<span className="calibration-info">{calibrationMsg}</span>
-								)}
 							</div>
-							<label>
-								Input
-								<textarea
-									rows={4}
-									value={text}
-									onChange={(e) => setText(e.target.value)}
-									required
-								/>
-							</label>
-							<button type="submit" disabled={busy}>
-								{busy ? (
-									<>
-										<DecibelMeter
-											label={
-												engine === "pocket"
-													? "Pocket TTS is generating speech"
-													: "VoiceStudio is generating speech"
-											}
-										/>{" "}
-										Generating…
-									</>
-								) : (
-									"Speak"
-								)}
-							</button>
 						</form>
 
 						{error && <p className="error">{error}</p>}

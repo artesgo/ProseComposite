@@ -119,6 +119,11 @@ fn sse_delta(line: &str) -> Option<String> {
 }
 
 #[tauri::command]
+fn exit_app(app: tauri::AppHandle) {
+    app.exit(0);
+}
+
+#[tauri::command]
 async fn warmup() -> Result<(), String> {
     let _ = reqwest::Client::new()
         .post(format!("{VOICESTUDIO_URL}/setup/warmup"))
@@ -557,6 +562,7 @@ pub fn run() {
             list_lm_models,
             chat_completion_stream,
             warmup,
+            exit_app,
             warm_lm,
             warm_voices,
             save_session,

@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "vs-chat",
+        "title": "StoryChatter",
         "width": 800,
         "height": 600
       }

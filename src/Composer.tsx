@@ -57,7 +57,6 @@ type ComposerProps = {
 	setError: (message: string) => void;
 	toggleMessage: (msg: number) => void;
 	readAloud: (segments: SpeechSegment[], fromLine: number) => void;
-	onOpenSpeechSettings: () => void;
 };
 
 function Composer({
@@ -74,7 +73,6 @@ function Composer({
 	setError,
 	toggleMessage,
 	readAloud,
-	onOpenSpeechSettings,
 }: ComposerProps) {
 	const [chapters, setChapters] = useState<Chapter[]>(() => [
 		newChapter("Chapter 1"),
@@ -523,23 +521,6 @@ function Composer({
 		>
 			<div className="story-toolbar">
 				<div className="session-actions">
-					<button
-						type="button"
-						className="session-action"
-						onClick={onOpenSpeechSettings}
-						title="Speech settings"
-						aria-label="Speech settings"
-					>
-						<svg
-							viewBox="0 0 24 24"
-							width="14"
-							height="14"
-							fill="currentColor"
-							aria-hidden="true"
-						>
-							<path d="M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42H9.28a.5.5 0 0 0-.5.42l-.36 2.54a7.03 7.03 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L1.9 8.87a.5.5 0 0 0 .12.61l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32a.5.5 0 0 0 .59.22l2.39-.96a7.03 7.03 0 0 0 1.62.94l.36 2.54a.5.5 0 0 0 .5.42h3.84a.5.5 0 0 0 .5-.42l.36-2.54a7.03 7.03 0 0 0 1.62-.94l2.39.96a.5.5 0 0 0 .59-.22l1.92-3.32a.5.5 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z" />
-						</svg>
-					</button>
 					<button
 						type="button"
 						className="session-action"

@@ -827,8 +827,23 @@ function App() {
 
 	return (
 		<main className="container">
-			<header className="topbar">
-				<h1>StoryChatter</h1>
+			<nav className="tabs" role="tablist" aria-label="View">
+				<button
+					type="button"
+					role="tab"
+					aria-selected={view === "chat"}
+					onClick={() => setView("chat")}
+				>
+					Chat
+				</button>
+				<button
+					type="button"
+					role="tab"
+					aria-selected={view === "composer"}
+					onClick={() => setView("composer")}
+				>
+					Composer
+				</button>
 				{preloadStatus !== "idle" && (
 					<span
 						className={`preload-status ${preloadStatus}`}
@@ -849,7 +864,7 @@ function App() {
 				<div className="menu-wrap">
 					<button
 						type="button"
-						className="fab menu"
+						className="fab"
 						aria-label="Menu"
 						aria-expanded={menuOpen}
 						title="Menu"
@@ -903,25 +918,6 @@ function App() {
 						</>
 					)}
 				</div>
-			</header>
-
-			<nav className="tabs" role="tablist" aria-label="View">
-				<button
-					type="button"
-					role="tab"
-					aria-selected={view === "chat"}
-					onClick={() => setView("chat")}
-				>
-					Chat
-				</button>
-				<button
-					type="button"
-					role="tab"
-					aria-selected={view === "composer"}
-					onClick={() => setView("composer")}
-				>
-					Composer
-				</button>
 			</nav>
 
 			{error && !settingsOpen && <p className="error">{error}</p>}
@@ -1179,29 +1175,6 @@ function App() {
 							</p>
 						)}
 						<div className="chatbox">
-							<div className="fab-menu">
-								<button
-									type="button"
-									className="fab settings"
-									aria-label="Speech settings"
-									title="Speech settings"
-									onClick={() => {
-										setError("");
-										setSettingsOpen(true);
-									}}
-								>
-									<svg
-										viewBox="0 0 24 24"
-										width="18"
-										height="18"
-										fill="currentColor"
-										aria-hidden="true"
-									>
-										<path d="M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42H9.28a.5.5 0 0 0-.5.42l-.36 2.54a7.03 7.03 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L1.9 8.87a.5.5 0 0 0 .12.61l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32a.5.5 0 0 0 .59.22l2.39-.96a7.03 7.03 0 0 0 1.62.94l.36 2.54a.5.5 0 0 0 .5.42h3.84a.5.5 0 0 0 .5-.42l.36-2.54a7.03 7.03 0 0 0 1.62-.94l2.39.96a.5.5 0 0 0 .59-.22l1.92-3.32a.5.5 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z" />
-									</svg>
-								</button>
-							</div>
-
 							<textarea
 								aria-label="Message"
 								rows={2}
@@ -1317,10 +1290,6 @@ function App() {
 					setError={setError}
 					toggleMessage={toggleMessage}
 					readAloud={readAloud}
-					onOpenSpeechSettings={() => {
-						setError("");
-						setSettingsOpen(true);
-					}}
 				/>
 			</div>
 

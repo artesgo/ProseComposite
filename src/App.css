@@ -129,26 +129,10 @@ body,
   min-height: 0;
 }
 
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.5rem 0.9rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.topbar h1 {
-  margin: 0;
-  font-size: 0.98rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  text-align: left;
-}
-
 .menu-wrap {
   position: relative;
   flex: 0 0 auto;
+  margin-left: auto;
 }
 
 .menu-scrim {
@@ -718,14 +702,6 @@ button:disabled {
   display: none;
 }
 
-.fab-menu {
-  flex: 0 0 auto;
-  align-self: flex-end;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
 .actions {
   flex: 0 0 auto;
   display: grid;
@@ -1121,12 +1097,13 @@ button:disabled {
 
 .tabs {
   display: flex;
+  align-items: center;
   gap: 0.3rem;
   padding: 0.35rem 0.9rem;
   border-bottom: 1px solid var(--border);
 }
 
-.tabs button {
+.tabs > button {
   padding: 0.3rem 0.9rem;
   border: 1px solid transparent;
   border-radius: 999px;
@@ -1137,13 +1114,13 @@ button:disabled {
   color: var(--text-muted);
 }
 
-.tabs button:hover:not(:disabled) {
+.tabs > button:hover:not(:disabled) {
   background: var(--surface-2);
   border-color: transparent;
   color: var(--text);
 }
 
-.tabs button[aria-selected="true"] {
+.tabs > button[aria-selected="true"] {
   background: var(--accent-soft);
   color: var(--accent-ink);
 }
@@ -1158,7 +1135,7 @@ button:disabled {
   .composer {
     padding: 0.4rem 0.6rem 0.7rem;
   }
-  .topbar {
+  .tabs {
     flex-wrap: wrap;
     row-gap: 0.4rem;
   }

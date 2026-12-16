@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
 	addCharacter,
-	applyPersonas,
+	charactersToBook,
 	findCharacter,
 	projectCharacters,
 	removeMoniker,
@@ -123,24 +123,22 @@ describe("Character personas", () => {
 		);
 	});
 
-	test("Personas travel in the project, voices stay local", () => {
+	test("Characters travel in the project with their voices and monikers", () => {
 		const local = {
 			...book,
 			mara: { ...book.mara, personality: "Wry", description: "A thief." },
 		};
 		const stored = projectCharacters(local);
 		expect(stored).toEqual([
-			{ name: "Tomas" },
-			{ name: "Mara", personality: "Wry", description: "A thief." },
+			{ names: ["Tomas", "Smith", "Engineer"], voice: "lola" },
+			{
+				names: ["Mara"],
+				voice: "ryan",
+				personality: "Wry",
+				description: "A thief.",
+			},
 		]);
-		const merged = applyPersonas({}, stored);
-		expect(merged.mara).toEqual({
-			names: ["Mara"],
-			voice: "",
-			personality: "Wry",
-			description: "A thief.",
-		});
-		expect(applyPersonas(book, stored).mara.voice).toBe("ryan");
+		expect(charactersToBook(stored)).toEqual(local);
 	});
 });
 

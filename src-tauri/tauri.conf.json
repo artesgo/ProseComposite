@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "VoiceStudioChat",
-  "version": "0.1.0",
-  "identifier": "com.example.vschat",
+  "productName": "ProseComposite",
+  "version": "1.0.0",
+  "identifier": "com.jinzo.prosecomposite",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "vs-chat",
+        "title": "Prose Composite",
         "width": 800,
         "height": 600
       }

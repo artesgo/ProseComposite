@@ -103,7 +103,8 @@ export function setPersona(
 }
 
 export type ProjectCharacter = {
-	name: string;
+	names: string[];
+	voice?: string;
 	personality?: string;
 	description?: string;
 };
@@ -111,10 +112,10 @@ export type ProjectCharacter = {
 export function projectCharacters(book: CharacterBook): ProjectCharacter[] {
 	const out: ProjectCharacter[] = [];
 	for (const character of Object.values(book)) {
-		const name = character.names[0];
-		if (!name) continue;
+		if (!character.names.length) continue;
 		out.push({
-			name,
+			names: character.names,
+			...(character.voice ? { voice: character.voice } : {}),
 			...(character.personality ? { personality: character.personality } : {}),
 			...(character.description ? { description: character.description } : {}),
 		});
@@ -122,24 +123,18 @@ export function projectCharacters(book: CharacterBook): ProjectCharacter[] {
 	return out;
 }
 
-export function applyPersonas(
-	book: CharacterBook,
-	characters: ProjectCharacter[],
-): CharacterBook {
-	let next = book;
-	for (const { name, personality, description } of characters) {
-		if (!personality && !description) continue;
-		if (!findCharacter(next, name)) next = addCharacter(next, [name]);
-		const found = findCharacter(next, name);
-		if (!found) continue;
-		next = {
-			...next,
-			[found.key]: {
-				...found.character,
-				...(personality ? { personality } : {}),
-				...(description ? { description } : {}),
-			},
+export function charactersToBook(characters: ProjectCharacter[]): CharacterBook {
+	const book: CharacterBook = {};
+	for (const { names, voice, personality, description } of characters) {
+		if (!names.length) continue;
+		const key = nameKey(names[0]);
+		if (!key) continue;
+		book[key] = {
+			names,
+			voice: voice ?? "",
+			...(personality ? { personality } : {}),
+			...(description ? { description } : {}),
 		};
 	}
-	return next;
+	return book;
 }

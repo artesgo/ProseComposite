@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { castCharacters, parseStory } from "../src/story";
+import { castCharacters, firstLineOfSpeaker, parseStory } from "../src/story";
 
 describe("Story character lines", () => {
   test("Character-labelled lines are split from narration", () => {
@@ -134,6 +134,16 @@ describe("Story dialogue tags", () => {
     expect(story.lines.find((line) => line.text.startsWith('"'))?.speaker).toBe(
       "Will",
     );
+  });
+
+  test("A dialogue tag between two quotes names the speaker of both", () => {
+    const story = parseStory(
+      'Everything was accounted for.\n"My friends," resumed Smith, "we can doubt no longer."',
+    );
+    expect(story.characters).toEqual(["Smith"]);
+    expect(
+      story.lines.filter((l) => l.text.startsWith('"')).map((l) => l.speaker),
+    ).toEqual(["Smith", "Smith"]);
   });
 });
 
@@ -339,5 +349,18 @@ describe("Story cast rows", () => {
   test("Names with no saved character stay as written, one per name", () => {
     const story = parseStory("Alice: One.\nALICE: Two.");
     expect(castCharacters(story, {})).toEqual(["Alice"]);
+  });
+
+  test("firstLineOfSpeaker returns the editor line where the character first speaks", () => {
+    const story = parseStory("Alice: One.\nNarration.\nBob: Two.\nAlice: Three.");
+    expect(firstLineOfSpeaker(story, {}, "Alice")).toBe(0);
+    expect(firstLineOfSpeaker(story, {}, "Bob")).toBe(2);
+    expect(firstLineOfSpeaker(story, {}, "Nobody")).toBeNull();
+  });
+
+  test("firstLineOfSpeaker matches any moniker of a saved character", () => {
+    const story = parseStory('"Hi," said Smith.\nSmith: Hello.');
+    const book = { tomas: { names: ["Tomas", "Smith"], voice: "lola" } };
+    expect(firstLineOfSpeaker(story, book, "Tomas")).toBe(0);
   });
 });

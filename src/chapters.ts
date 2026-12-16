@@ -166,20 +166,22 @@ export function parseProject(text: string): ParsedProject | null {
     characters: Array.isArray(characters)
       ? characters
           .filter(
-            (item): item is { name: string } =>
-              !!item &&
-              typeof item === "object" &&
-              typeof (item as { name?: unknown }).name === "string" &&
-              !!(item as { name: string }).name.trim(),
+            (item): item is { names?: unknown; name?: unknown; voice?: unknown; personality?: unknown; description?: unknown } =>
+              !!item && typeof item === "object",
           )
           .map((item) => {
-            const { name, personality, description } = item as {
-              name: string;
-              personality?: unknown;
-              description?: unknown;
-            };
+            const { names, name, voice, personality, description } = item;
+            const list = Array.isArray(names)
+              ? names.filter(
+                  (n): n is string => typeof n === "string" && !!n.trim(),
+                )
+              : typeof name === "string" && name.trim()
+                ? [name]
+                : [];
+            if (!list.length) return null;
             return {
-              name,
+              names: list,
+              ...(typeof voice === "string" && voice ? { voice } : {}),
               ...(typeof personality === "string" && personality
                 ? { personality }
                 : {}),
@@ -188,6 +190,7 @@ export function parseProject(text: string): ParsedProject | null {
                 : {}),
             };
           })
+          .filter((item): item is ProjectCharacter => !!item)
       : [],
   };
 }

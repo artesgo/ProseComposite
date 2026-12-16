@@ -38,9 +38,6 @@ describe("Saved settings", () => {
   });
 
   test("Saved settings load back unchanged", () => {
-    const characterVoices = {
-      alice: { names: ["Alice", "Al"], voice: "lola" },
-    };
     saveSettings({
       model: "tts-1",
       voice: "alice",
@@ -48,7 +45,6 @@ describe("Saved settings", () => {
       lmEndpoint: "http://127.0.0.1:8080/v1",
       narratorVoice: "alba",
       preloadVoices: ["lola", "ryan"],
-      characterVoices,
     });
     expect(loadSettings()).toEqual({
       model: "tts-1",
@@ -57,25 +53,6 @@ describe("Saved settings", () => {
       lmEndpoint: "http://127.0.0.1:8080/v1",
       narratorVoice: "alba",
       preloadVoices: ["lola", "ryan"],
-      characterVoices,
-    });
-  });
-
-  test("Older character saves are migrated to the current name-list format", () => {
-    localStorage.setItem(
-      "voicestudio.settings",
-      JSON.stringify({
-        characterVoices: {
-          alice: "lola",
-          bob: { name: "Bob", voice: "ryan" },
-          carol: { names: ["Carol", "Caz"], voice: "alba" },
-        },
-      }),
-    );
-    expect(loadSettings().characterVoices).toEqual({
-      alice: { names: ["alice"], voice: "lola" },
-      bob: { names: ["Bob"], voice: "ryan" },
-      carol: { names: ["Carol", "Caz"], voice: "alba" },
     });
   });
 

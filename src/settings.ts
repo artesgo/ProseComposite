@@ -16,7 +16,6 @@ export type SavedSettings = {
   lmEndpoint?: string;
   narratorVoice?: string;
   preloadVoices?: string[];
-  characterVoices?: Record<string, CharacterVoice>;
   lightTheme?: boolean;
 };
 
@@ -31,43 +30,7 @@ export type SavedProgress = { text: string; msg: number; index: number };
 
 export function loadSettings(): SavedSettings {
   try {
-    const parsed = JSON.parse(
-      localStorage.getItem(SETTINGS_KEY) ?? "{}",
-    ) as Omit<SavedSettings, "characterVoices"> & {
-      characterVoices?: Record<
-        string,
-        { names?: unknown; name?: string; voice: string;
-          personality?: unknown; description?: unknown } | string
-      >;
-    };
-    const { characterVoices: saved, ...rest } = parsed;
-    if (!saved) return rest;
-    const migrated: Record<string, CharacterVoice> = {};
-    for (const [key, value] of Object.entries(saved)) {
-      if (typeof value === "string") {
-        migrated[key] = { names: [key], voice: value };
-        continue;
-      }
-      if (!value || typeof value.voice !== "string") continue;
-      const names = Array.isArray(value.names)
-        ? value.names.filter(
-            (name): name is string => typeof name === "string" && !!name.trim(),
-          )
-        : typeof value.name === "string" && value.name
-          ? [value.name]
-          : [key];
-      migrated[key] = {
-        names: names.length ? names : [key],
-        voice: value.voice,
-        ...(typeof value.personality === "string"
-          ? { personality: value.personality }
-          : {}),
-        ...(typeof value.description === "string"
-          ? { description: value.description }
-          : {}),
-      };
-    }
-    return { ...rest, characterVoices: migrated };
+    return JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}") as SavedSettings;
   } catch {
     return {};
   }

@@ -585,6 +585,18 @@ function Composer({
 										: undefined
 								}
 							>
+								{zenMode && speaker && (
+									<span
+										className="story-line-reader"
+										style={
+											{
+												"--reader-h": readerHue(speaker),
+											} as CSSProperties
+										}
+									>
+										{speaker}
+									</span>
+								)}
 								<select
 									className={`story-line-reader-select${speaker ? "" : " is-narrator"}`}
 									style={

@@ -4,6 +4,28 @@
 Generated from the `describe` groups in `tests/*.test.ts` by `pnpm spec`.
 
 <!-- test-spec:start -->
+## Chapter projects
+
+- A saved project round-trips lines, plot beats, strings and open chapter
+- A project with no open chapter falls back to the first
+- Plain text and malformed projects are rejected, not guessed
+- Bad chapter fields are repaired instead of dropping the project
+
+## Chapter line splitting
+
+- A text file becomes one editor per line and drops a trailing newline
+- Projects saved before struck lines existed still load
+
+## Project characters
+
+- Nameless characters are dropped and bad fields are ignored
+- Old projects with a single name field still load
+
+## Plot map data
+
+- Strings whose beats are gone, self-links and bad beats are dropped
+- A beat keeps its position and done flag across a round-trip
+
 ## Character name matching
 
 - Any saved moniker finds its character regardless of letter case
@@ -21,6 +43,12 @@ Generated from the `describe` groups in `tests/*.test.ts` by `pnpm spec`.
 - Re-adding an existing name leaves its stored voice unchanged
 - Punctuation and spacing differences do not create duplicate characters
 - Blank name lists leave the character book untouched
+
+## Character personas
+
+- Editing a persona creates the character with no voice
+- Merging names keeps the persona
+- Characters travel in the project with their voices and monikers
 
 ## Removing monikers
 
@@ -52,6 +80,18 @@ Generated from the `describe` groups in `tests/*.test.ts` by `pnpm spec`.
 
 - The last played sentence is found again after messages move during import
 
+## Reword prompts
+
+- The speaker prefix stays out of what the model sees
+- Narration is reworded without a persona
+- A dialogue prompt carries only the fields that exist
+
+## Reword replies
+
+- The prefix and the original quote style are put back
+- An echoed label, extra lines and wrapping quotes are cleaned
+- An empty or unusable reply changes nothing
+
 ## Sentence splitting
 
 - Titles and honorifics do not split a sentence
@@ -67,6 +107,7 @@ Generated from the `describe` groups in `tests/*.test.ts` by `pnpm spec`.
 
 - An exported session preserves message text and attached audio
 - A sentence's reader survives a session round trip
+- A composer readback stays marked so it is hidden from the chat
 
 ## Session validation
 
@@ -78,12 +119,15 @@ Generated from the `describe` groups in `tests/*.test.ts` by `pnpm spec`.
 
 - Empty storage falls back to default settings and volume
 - Saved settings load back unchanged
-- Older character saves are migrated to the current name-list format
 - Corrupt stored settings are ignored instead of crashing
 
 ## Volume
 
 - Volume is clamped between 0 and 1 and falls back when unparsable
+
+## Speed
+
+- Speed is clamped between 0.5 and 1.5 and falls back when unparsable
 
 ## Silence threshold
 
@@ -106,6 +150,7 @@ Generated from the `describe` groups in `tests/*.test.ts` by `pnpm spec`.
 - Times, file paths and URLs are not mistaken for speakers
 - Colons inside dialogue do not split off another speaker
 - Blank lines and empty input produce no story lines
+- Each parsed line records the editor line it came from
 
 ## Story dialogue tags
 
@@ -118,6 +163,7 @@ Generated from the `describe` groups in `tests/*.test.ts` by `pnpm spec`.
 - A name before the quote beats a later pronoun tag
 - A pronoun later in the sentence does not hide the tagged name
 - A name that is also a common word still works in a dialogue tag
+- A dialogue tag between two quotes names the speaker of both
 
 ## Unattributed quotes
 
@@ -153,6 +199,11 @@ Generated from the `describe` groups in `tests/*.test.ts` by `pnpm spec`.
 - A role tag maps to a character saved without its article
 - An inline role beats an earlier mention even with a pronoun tag
 - A name after a pronoun tag is the addressee, not the speaker
+
+## Story cast rows
+
+- Aliases of one saved character collapse to a single row
+- Names with no saved character stay as written, one per name
 
 ## Test spec extraction
 

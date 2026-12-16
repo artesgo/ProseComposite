@@ -33,8 +33,8 @@ describe("Chapter projects", () => {
         { id: "e2", from: "p2", to: "p3" },
       ],
       [
-        { name: "Mara", personality: "Wry", description: "A thief." },
-        { name: "Tomas", personality: "Loyal" },
+        { names: ["Mara"], personality: "Wry", description: "A thief." },
+        { names: ["Tomas"], personality: "Loyal" },
       ],
     );
     expect(parseProject(text)).toEqual({
@@ -62,8 +62,8 @@ describe("Chapter projects", () => {
         { id: "e2", from: "p2", to: "p3" },
       ],
       characters: [
-        { name: "Mara", personality: "Wry", description: "A thief." },
-        { name: "Tomas", personality: "Loyal" },
+        { names: ["Mara"], personality: "Wry", description: "A thief." },
+        { names: ["Tomas"], personality: "Loyal" },
       ],
       active: 1,
     });
@@ -122,20 +122,32 @@ describe("Chapter line splitting", () => {
   });
 });
 
-describe("Project personas", () => {
-  test("Nameless personas are dropped and bad fields are ignored", () => {
+describe("Project characters", () => {
+  test("Nameless characters are dropped and bad fields are ignored", () => {
     const parsed = parseProject(
       JSON.stringify({
         chapters: [{ title: "One", lines: ["a"] }],
         characters: [
-          { name: " Mara ", personality: " Wry ", description: 42 },
-          { name: "", personality: "nobody" },
+          { names: [" Mara "], personality: " Wry ", description: 42 },
+          { names: [], personality: "nobody" },
           { personality: "no name" },
         ],
       }),
     );
     expect(parsed?.characters).toEqual([
-      { name: " Mara ", personality: " Wry " },
+      { names: [" Mara "], personality: " Wry " },
+    ]);
+  });
+
+  test("Old projects with a single name field still load", () => {
+    const parsed = parseProject(
+      JSON.stringify({
+        chapters: [{ title: "One", lines: ["a"] }],
+        characters: [{ name: "Mara", voice: "ryan", personality: "Wry" }],
+      }),
+    );
+    expect(parsed?.characters).toEqual([
+      { names: ["Mara"], voice: "ryan", personality: "Wry" },
     ]);
   });
 });

@@ -18,7 +18,7 @@ import {
 } from "./chapters";
 import {
 	addCharacter,
-	applyPersonas,
+	charactersToBook,
 	findCharacter,
 	nameKey,
 	projectCharacters,
@@ -34,7 +34,7 @@ import { NARRATOR_OPTION, readerHue } from "./readers";
 import { applyReword, lineBody, rewordPrompt } from "./reword";
 import { takeSentences } from "./sentences";
 import { loadSettings, saveSettings } from "./settings";
-import { castCharacters, parseStory } from "./story";
+import { castCharacters, firstLineOfSpeaker, parseStory } from "./story";
 
 export type SpeechSegment = {
 	text: string;
@@ -82,9 +82,7 @@ function Composer({
 	const [narratorVoice, setNarratorVoice] = useState(
 		() => loadSettings().narratorVoice ?? "",
 	);
-	const [characterVoices, setCharacterVoices] = useState<CharacterBook>(
-		() => loadSettings().characterVoices ?? {},
-	);
+	const [characterVoices, setCharacterVoices] = useState<CharacterBook>({});
 	const [settingsOpen, setSettingsOpen] = useState(false);
 	const [zenMode, setZenMode] = useState(false);
 	const [pendingMoniker, setPendingMoniker] = useState<{
@@ -206,6 +204,13 @@ function Composer({
 	function unassignMoniker(name: string) {
 		setCharacterVoices((old) => removeMoniker(old, name));
 	}
+	function jumpToSpeaker(name: string) {
+		const line = firstLineOfSpeaker(storyCast, characterVoices, name);
+		if (line === null) return;
+		const el = lineRefs.current[line];
+		el?.scrollIntoView({ behavior: "smooth", block: "center" });
+		el?.focus({ preventScroll: true });
+	}
 	const characterEntries = Object.entries(characterVoices);
 	const pendingSource = pendingMoniker
 		? storyCast.sources[nameKey(pendingMoniker.name)]
@@ -240,8 +245,8 @@ function Composer({
 		return () => clearInterval(timer);
 	}, []);
 	useEffect(() => {
-		saveSettings({ ...loadSettings(), narratorVoice, characterVoices });
-	}, [narratorVoice, characterVoices]);
+		saveSettings({ ...loadSettings(), narratorVoice });
+	}, [narratorVoice]);
 	async function saveStory() {
 		if (!hasStory || savingStory) return;
 		setSavingStory(true);
@@ -283,7 +288,7 @@ function Composer({
 				);
 				setChapters(loaded);
 				setPlotEdges(project.edges);
-				setCharacterVoices((old) => applyPersonas(old, project.characters));
+				setCharacterVoices(charactersToBook(project.characters));
 				setActiveChapterId(
 					loaded[Math.min(project.active, loaded.length - 1)].id,
 				);
@@ -957,7 +962,7 @@ function Composer({
 					}}
 				>
 					<summary>
-						Story cast ({cast.length})
+						Chapter Mentions ({cast.length})
 						<button
 							type="button"
 							className="characters-open"
@@ -967,7 +972,7 @@ function Composer({
 								setError("");
 								setSettingsOpen(true);
 							}}
-							title="Composer settings: manage characters and monikers"
+							title="Character Casting: manage characters and monikers"
 						>
 							<svg
 								viewBox="0 0 24 24"
@@ -978,7 +983,7 @@ function Composer({
 							>
 								<path d="M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42H9.28a.5.5 0 0 0-.5.42l-.36 2.54a7.03 7.03 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L1.9 8.87a.5.5 0 0 0 .12.61l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32a.5.5 0 0 0 .59.22l2.39-.96a7.03 7.03 0 0 0 1.62.94l.36 2.54a.5.5 0 0 0 .5.42h3.84a.5.5 0 0 0 .5-.42l.36-2.54a7.03 7.03 0 0 0 1.62-.94l2.39.96a.5.5 0 0 0 .59-.22l1.92-3.32a.5.5 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z" />
 							</svg>
-							Composer settings
+							Character Casting
 						</button>
 					</summary>
 					<div className="cast-grid">
@@ -1015,16 +1020,22 @@ function Composer({
 									}
 								>
 									<summary>
-										<span
+										<button
+											type="button"
 											className="cast-name"
 											style={
 												{
 													"--reader-h": readerHue(name),
 												} as CSSProperties
 											}
+											title={`Jump to the first line ${name} speaks`}
+											onClick={(e) => {
+												e.preventDefault();
+												jumpToSpeaker(name);
+											}}
 										>
 											{name}
-										</span>
+										</button>
 										<span
 											className={`cast-persona-dot${hasPersona ? " on" : ""}`}
 											title={hasPersona ? "Persona written" : "No persona yet"}

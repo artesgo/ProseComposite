@@ -182,7 +182,17 @@ function attributionName(
     if (role) return role[1];
   }
 
-  if ((line.match(QUOTED)?.length ?? 0) > 1) return null;
+  if ((line.match(QUOTED)?.length ?? 0) > 1) {
+    // A name between two quotes is a dialogue tag for both (e.g. "My friends," resumed Smith, "we can...").
+    const close = Math.max(line.lastIndexOf('"'), line.lastIndexOf("”"));
+    if (close > open) {
+      const between = mentions(outside, aliases, true).filter(
+        (m) => m.index > open && m.index < close,
+      );
+      if (between.length) return between[0].name;
+    }
+    return null;
+  }
 
   const close = Math.max(line.lastIndexOf('"'), line.lastIndexOf("”"));
   if (close >= 0) {
@@ -308,6 +318,21 @@ export function parseStory(text: string, monikers: string[] = []): Story {
   }
 
   return { lines, characters, sources, lineSources };
+}
+
+export function firstLineOfSpeaker(
+  story: Story,
+  book: CharacterBook,
+  name: string,
+): number | null {
+  const key = findCharacter(book, name)?.key ?? nameKey(name);
+  if (!key) return null;
+  const found = story.lines.findIndex(
+    (line) =>
+      line.speaker &&
+      (findCharacter(book, line.speaker)?.key ?? nameKey(line.speaker)) === key,
+  );
+  return found < 0 ? null : story.lineSources[found];
 }
 
 export function castCharacters(story: Story, book: CharacterBook): string[] {

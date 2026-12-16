@@ -1,8 +1,8 @@
-# VoiceStudio Chat
+# Prose Composite
 
 A desktop, voice-first chat client built with Tauri 2, React 19 and TypeScript.
-It talks to models running on your own machine: **LM Studio** for chat and
-**VoiceStudio** or **Pocket TTS** for speech. Nothing leaves the machine.
+Configure it to talk to models running on your own machine for chat and
+**VoiceStudio** or **Pocket TTS** for text to speech. Nothing leaves the machine.
 
 ## Features
 
@@ -220,7 +220,7 @@ session-only and are lost when the window closes unless you export the session.
 
 | Key | Contents |
 | --- | --- |
-| `voicestudio.settings` | `engine`, `model`, `voice`, `pocketVoice`, `chatModel`, `lmEndpoint`, `narratorVoice`, `preloadVoices`, `characterVoices` |
+| `voicestudio.settings` | `engine`, `model`, `voice`, `pocketVoice`, `chatModel`, `lmEndpoint`, `narratorVoice`, `preloadVoices` |
 | `voicestudio.volume` | Playback volume, clamped to 0–1 |
 | `voicestudio.silence` | Dictation RMS threshold |
 | `voicestudio.progress` | Last played sentence: `{ text, msg, index }`, used to resume an imported session |

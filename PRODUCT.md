@@ -61,7 +61,7 @@ voices with no manual scripting.
 
 ## Brand Commitments
 
-The product name is VoiceStudio Chat. No other identity constraint was
+The product name is Prose Composite. No other identity constraint was
 established.
 
 ## Evidence on Hand

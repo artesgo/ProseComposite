@@ -118,7 +118,7 @@ function App() {
 		voice: string;
 		left: number;
 	} | null>(null);
-	const [text, setText] = useState("Hello from VoiceStudio.");
+	const [text, setText] = useState("Hello from Prose Composite.");
 	const [models, setModels] = useState<string[]>([]);
 	const [voices, setVoices] = useState<Voice[]>([]);
 	const [error, setError] = useState("");

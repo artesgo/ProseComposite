@@ -3,6 +3,6 @@
 <plist version="1.0">
 <dict>
   <key>NSMicrophoneUsageDescription</key>
-  <string>VoiceStudio Chat uses the microphone for dictation.</string>
+  <string>Prose Composite uses the microphone for dictation.</string>
 </dict>
 </plist>

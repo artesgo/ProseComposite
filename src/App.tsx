@@ -1285,6 +1285,10 @@ function App() {
 					playback={playback}
 					paused={paused}
 					busy={busy}
+					volume={volume}
+					speed={speed}
+					onVolumeChange={setVolume}
+					onSpeedChange={setSpeed}
 					chatModel={chatModel}
 					lmEndpoint={lmEndpoint}
 					setError={setError}

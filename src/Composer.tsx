@@ -52,6 +52,10 @@ type ComposerProps = {
 	playback: Playback | null;
 	paused: boolean;
 	busy: boolean;
+	volume: number;
+	speed: number;
+	onVolumeChange: (volume: number) => void;
+	onSpeedChange: (speed: number) => void;
 	chatModel: string;
 	lmEndpoint: string;
 	setError: (message: string) => void;
@@ -68,6 +72,10 @@ function Composer({
 	playback,
 	paused,
 	busy,
+	volume,
+	speed,
+	onVolumeChange,
+	onSpeedChange,
 	chatModel,
 	lmEndpoint,
 	setError,
@@ -840,6 +848,38 @@ function Composer({
 				</div>
 			</div>
 			<aside className="story-side">
+				<details className="chapters" open>
+					<summary>Playback</summary>
+					<div className="playback-settings">
+						<label>
+							Volume
+							<input
+								type="range"
+								min={0}
+								max={1}
+								step={0.01}
+								value={volume}
+								onChange={(e) => onVolumeChange(Number(e.target.value))}
+								aria-label="Composer playback volume"
+							/>
+						</label>
+						<label>
+							Speed
+							<input
+								type="range"
+								min={0.5}
+								max={1.5}
+								step={0.05}
+								value={speed}
+								onChange={(e) => onSpeedChange(Number(e.target.value))}
+								aria-label="Composer readback speed"
+							/>
+							<span className="calibration-info">
+								{Math.round(speed * 100)}%
+							</span>
+						</label>
+					</div>
+				</details>
 				<details className="chapters" open>
 					<summary>
 						Chapters ({chapters.length})

@@ -99,6 +99,20 @@ function App() {
 	const [settingsOpen, setSettingsOpen] = useState(false);
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [appVersion, setAppVersion] = useState("");
+	const [connecting, setConnecting] = useState(false);
+	const [haruError, setHaruError] = useState("");
+	async function openHaru() {
+		setConnecting(true);
+		setHaruError("");
+		try {
+			await invoke("open_haru");
+		} catch (error) {
+			setHaruError(String(error));
+		} finally {
+			setConnecting(false);
+		}
+	}
+
 	const [model, setModel] = useState(() => loadSettings().model ?? "tts-1");
 	const [voice, setVoice] = useState(() => loadSettings().voice ?? "default");
 	const [engine, setEngine] = useState<"voicestudio" | "pocket">(
@@ -828,14 +842,16 @@ function App() {
 	return (
 		<main className="container">
 			<nav className="tabs" role="tablist" aria-label="View">
-				<button
-					type="button"
-					role="tab"
-					aria-selected={view === "chat"}
-					onClick={() => setView("chat")}
-				>
-					Chat
-				</button>
+				{lmUp !== false && (
+					<button
+						type="button"
+						role="tab"
+						aria-selected={view === "chat"}
+						onClick={() => setView("chat")}
+					>
+						Chat
+					</button>
+				)}
 				<button
 					type="button"
 					role="tab"
@@ -1440,6 +1456,24 @@ function App() {
 											</span>
 										</label>
 									)}
+									<div className="stack">
+										<strong>Live conversation · Experimental</strong>
+										<span className="calibration-info">
+											Talk and interrupt in a separate window. Haru needs a local
+											server, a microphone and a voice sample. Narration keeps
+											using the TTS engine above.
+										</span>
+										<button type="button" disabled={connecting} onClick={openHaru}>
+											{connecting ? "Connecting…" : "Open Haru 4B"}
+										</button>
+										{haruError && <span role="alert">{haruError}</span>}
+										<details>
+											<summary>Local server setup</summary>
+											<p>With Haru installed in a CUDA Python environment, run</p>
+											<code>python -m haru.server --hf-repo higurashi-ai/Haru-4B</code>
+											<p>Free up about 12 GB of VRAM first. Stop the server to release it.</p>
+										</details>
+									</div>
 								</div>
 							)}
 

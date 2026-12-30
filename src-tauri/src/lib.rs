@@ -8,6 +8,42 @@ const TRANSCRIBE_URL: &str = "http://127.0.0.1:3900/transcribe";
 const POCKET_URL: &str = "http://localhost:8000/tts";
 const RUSTINGSTRAVA: &str = "http://127.0.0.1:8080/v1";
 
+#[tauri::command]
+async fn open_haru(app: tauri::AppHandle) -> Result<(), String> {
+    const URL: &str = "http://localhost:8998/";
+    let client = reqwest::Client::builder()
+        .no_proxy()
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(Duration::from_secs(3))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let status = client
+        .get(format!("{URL}api/ready"))
+        .send()
+        .await
+        .map_err(|_| "Start the Haru server on localhost:8998 and try again.")?
+        .json::<serde_json::Value>()
+        .await
+        .map_err(|_| "Invalid Haru server response.")?;
+    match status["ready"].as_bool() {
+        Some(true) => {}
+        Some(false) => return Err("Haru is still loading. Try again shortly.".into()),
+        None => return Err("Expected Haru on localhost:8998.".into()),
+    }
+    if let Some(window) = app.get_webview_window("haru") {
+        window.unminimize().map_err(|e| e.to_string())?;
+        return window.set_focus().map_err(|e| e.to_string());
+    }
+    let url = tauri::Url::parse(URL).map_err(|e| e.to_string())?;
+    tauri::WebviewWindowBuilder::new(&app, "haru", tauri::WebviewUrl::External(url.clone()))
+        .title("Haru 4B · Live conversation")
+        .inner_size(960.0, 720.0)
+        .on_navigation(move |target| target.origin() == url.origin())
+        .build()
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 fn lm_base(endpoint: Option<&str>) -> String {
     let trimmed = endpoint.unwrap_or("").trim();
     if trimmed.is_empty() {
@@ -545,7 +581,8 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
-        .on_permission_request(|_, kind| match kind {
+        .on_permission_request(|view, kind| match kind {
+            _ if view.label() != "main" => tauri::webview::PermissionResponse::Default,
             tauri::webview::PermissionKind::Microphone => tauri::webview::PermissionResponse::Allow,
             _ => tauri::webview::PermissionResponse::Default,
         })
@@ -554,6 +591,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            open_haru,
             synthesize_speech,
             synthesize_pocket,
             transcribe_speech,

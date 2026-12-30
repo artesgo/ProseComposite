@@ -328,6 +328,18 @@ function Composer({
 		setRewordUndo(null);
 		setSplitOffer(null);
 	}
+	function clearChapter() {
+		if (!activeChapter.lines.some((line) => line.text.trim())) return;
+		if (
+			!window.confirm(
+				`Clear the lines in "${activeChapter.title.trim() || "Untitled"}"? The project stays loaded.`,
+			)
+		)
+			return;
+		setStoryLines([{ text: "" }]);
+		setRewordUndo(null);
+		setSplitOffer(null);
+	}
 	const [storyAtBottom, setStoryAtBottom] = useState(true);
 	const [plotOpen, setPlotOpen] = useState(false);
 	const storyLog = useRef<HTMLDivElement>(null);
@@ -541,6 +553,15 @@ function Composer({
 						title="Start a new project"
 					>
 						New project
+					</button>
+					<button
+						type="button"
+						className="session-action"
+						onClick={clearChapter}
+						disabled={!activeChapter.lines.some((line) => line.text.trim())}
+						title="Clear the loaded chapter's lines — the project stays loaded"
+					>
+						Clear chapter
 					</button>
 					<button
 						type="button"

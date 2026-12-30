@@ -6,6 +6,36 @@ Configure it to talk to models running on your own machine for chat and
 
 ## Features
 
+### Live conversation with Haru 4B (experimental)
+
+**Settings → Speech → Open Haru 4B** checks the local server and opens
+its own voice client in a separate app window. The conversation stays
+in that window. It does not read the manuscript or use the app's chat history.
+
+1. Free GPU memory by unloading other models. [Haru 4B](https://huggingface.co/higurashi-ai/Haru-4B)
+   targets about 12 GB of VRAM, so a 12 GB card may still run out.
+2. In a separate Python 3.10+ environment with CUDA-enabled PyTorch 2.6+
+   installed, follow the [Haru quick start](https://github.com/higurashi-ai/Haru#quick-start).
+   From the root of the cloned Haru repository run
+
+   ```sh
+   python -m pip install -e ./haru
+   python -m haru.server --hf-repo higurashi-ai/Haru-4B
+   ```
+
+3. Allow the first download and model load to finish. Open Haru in Speech
+   settings, choose a character, allow microphone access and provide a clean
+   3-second to 3-minute sample of a voice you have permission to use.
+   If microphone access fails, try [the local client](http://localhost:8998)
+   in your browser. Stop the server with Ctrl+C to release GPU memory.
+
+The desktop build includes the connection code. Python, CUDA and weights
+are separate. The [Moshi backend](https://github.com/kyutai-labs/moshi#installation)
+documents 24 GB for PyTorch. Its Rust CUDA backend can be built separately
+with nvcc and run with config-q8.json. The [Q8 checkpoint](https://huggingface.co/kyutai/moshiko-candle-q8/tree/main)
+is 8.17 GB before codec, caches and runtime allocations. Windows is
+unofficial and peak VRAM on this configuration is unverified.
+
 ### Conversation
 
 | Mode | What it does | Requires |
